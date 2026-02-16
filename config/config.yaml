@@ -1,0 +1,83 @@
+project_name: "Household Electricity Anomaly Detection"
+version: "1.0.0"
+
+data:
+  raw_path: "data/raw/household_power_consumption.csv"
+  processed_path: "data/processed/"
+  synthetic_data_path: "data/raw/synthetic_data.csv"
+  sampling_rate: "1s"
+
+preprocessing:
+  window_sizes: [30, 60, 120]  # seconds
+  test_size: 0.2
+  random_state: 42
+
+features:
+  statistical:
+    - "mean"
+    - "std"
+    - "min"
+    - "max"
+    - "median"
+    - "range"
+    - "percentile_25"
+    - "percentile_75"
+    - "coefficient_variation"
+  temporal:
+    - "hour_of_day"
+    - "day_of_week"
+    - "is_weekend"
+    - "time_category"
+  advanced:
+    - "delta_mean"
+    - "rolling_mean_3"
+    - "zero_crossing_rate"
+    - "peak_count"
+
+model:
+  isolation_forest:
+    n_estimators: 200
+    contamination: 0.1
+    max_features: 1.0
+    random_state: 42
+    n_jobs: -1
+  lof:
+    n_neighbors: 20
+    contamination: 0.01
+    n_jobs: -1
+  ocsvm:
+    kernel: "rbf"
+    gamma: "auto"
+    nu: 0.01
+
+thresholding:
+  percentile_rank: 1  # Bottom 1%
+  std_dev_multiplier: 3
+  aggregation_window_size: 60  # windows per hour
+  aggregation_threshold: 2     # anomalies per hour to flag
+
+training:
+  model_save_path: "models/saved/"
+  scaler_save_path: "models/saved/scaler.joblib"
+
+evaluation:
+  synthetic_anomalies:
+    - name: "persistent_high_load"
+      factor: 2.0
+    - name: "night_spike"
+      magnitude: 5.0
+      start_hour: 0
+      end_hour: 6
+    - name: "continuous_leakage"
+      magnitude: 0.5
+    - name: "sudden_spike"
+      magnitude: 10.0
+      duration: 5 # seconds
+    - name: "gradual_increase"
+      magnitude: 5.0
+      duration: 3600 # seconds
+
+deployment:
+  edge_model_path: "deployment/edge_model.joblib"
+  inference_latency_limit_ms: 100
+  retraining_interval_days: 30

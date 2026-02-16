@@ -1,0 +1,26 @@
+
+# Python
+__pycache__/
+*.pyc
+
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# Environment Variables
+.env
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+
+# OS
+.DS_Store
+
+# Data
+data/raw/
+data/processed/
+
+# Models
+models/checkpoints/
+models/saved/
