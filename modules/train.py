@@ -102,18 +102,23 @@ class ModelTrainer:
         return clf
 
     def save_artifacts(self, model_name, model):
-        save_path = self.config['training']['model_save_path']
-        os.makedirs(save_path, exist_ok=True)
+        # Save to STAGING directory to avoid overwriting live models
+        base_path = self.config['training']['model_save_path']
+        staging_path = os.path.join(base_path, "staging")
+        os.makedirs(staging_path, exist_ok=True)
         
         # Save model
-        model_path = os.path.join(save_path, f"{model_name}.joblib")
+        model_path = os.path.join(staging_path, f"{model_name}.joblib")
         joblib.dump(model, model_path)
-        print(f"Saved {model_name} to {model_path}")
+        print(f"Saved {model_name} to STAGING path: {model_path}")
         
-        # Save scaler (only once usually, but helpful to keep with model)
-        scaler_path = self.config['training']['scaler_save_path']
-        joblib.dump(self.scaler, scaler_path)
-        print(f"Saved scaler to {scaler_path}")
+        # Save scaler
+        scaler_save_path = self.config['training']['scaler_save_path']
+        # Also stage the scaler
+        scaler_name = os.path.basename(scaler_save_path)
+        scaler_staging_path = os.path.join(staging_path, scaler_name)
+        joblib.dump(self.scaler, scaler_staging_path)
+        print(f"Saved scaler to STAGING path: {scaler_staging_path}")
 
     def run_training_pipeline(self):
         # Load data

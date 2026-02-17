@@ -1,4 +1,9 @@
+import logging
 import time
+
+# Configure logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(name)s — %(message)s')
+logger = logging.getLogger(__name__)
 import pandas as pd
 import numpy as np
 import joblib
@@ -44,8 +49,8 @@ class EdgeInference:
         return pd.Timestamp.now(), max(0, np.random.normal(0.5, 0.1))
 
     def run(self):
-        print("Starting Edge Inference Engine...")
-        print("Press Ctrl+C to stop.")
+        logger.info("Starting Edge Inference Engine...")
+        logger.info("Press Ctrl+C to stop.")
         
         try:
             while True:
@@ -73,24 +78,25 @@ class EdgeInference:
                     # Predict
                     score = self.model.decision_function(X_scaled)[0]
                     # Threshold (optimized)
-                    threshold = 0.08
+                    threshold = self.config.get('anomaly_score_threshold', 0.08)
                     
                     is_anomaly = score < threshold
                     
                     if is_anomaly:
-                        print(f"ANOMALY DETECTED! Score: {score:.3f} Time: {timestamp}")
+                        logger.warning(f"ANOMALY DETECTED! Score: {score:.3f} Time: {timestamp}")
                         # Log to file or send alert
                         with open("anomalies.log", "a") as log:
                             log.write(f"{timestamp},{score},{current}\n")
                     else:
                         # Print heartbeat every 10s
                         if int(timestamp.timestamp()) % 10 == 0:
-                            print(f"Normal. Score: {score:.3f}")
+                            logger.info(f"Normal. Score: {score:.3f}")
                 
                 time.sleep(1) # Simulate 1s sample rate
                 
+                
         except KeyboardInterrupt:
-            print("Stopping...")
+            logger.info("Stopping...")
 
 if __name__ == "__main__":
     edge = EdgeInference()

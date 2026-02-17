@@ -6,7 +6,12 @@ import numpy as np
 import yaml
 import joblib
 import os
+import logging
 import sys
+
+# Configure logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(name)s — %(message)s')
+logger = logging.getLogger(__name__)
 from collections import deque
 
 # Add project root to path
@@ -84,7 +89,7 @@ class LiveDashboard:
             X_scaled = self.scaler.transform(feat_vector)
             
             score = self.model.decision_function(X_scaled)[0]
-            threshold = 0.08 # Optimized threshold
+            threshold = self.config.get('anomaly_score_threshold', 0.08)
             
             is_anom = score < threshold
             
@@ -114,8 +119,9 @@ class LiveDashboard:
         self.ax1.set_title("Live Power Consumption")
         
         # Plot Scores
+        threshold_val = self.config.get('anomaly_score_threshold', 0.08)
         self.ax2.plot(list(self.scores), label='Anomaly Score', color='green', linewidth=1.5)
-        self.ax2.axhline(y=0.08, color='red', linestyle='--', label='Threshold (0.08)')
+        self.ax2.axhline(y=threshold_val, color='red', linestyle='--', label=f'Threshold ({threshold_val})')
         self.ax2.set_ylabel('Score')
         self.ax2.set_xlabel('Time (Samples)')
         self.ax2.legend(loc='upper left')
@@ -146,7 +152,7 @@ class LiveDashboard:
         plt.tight_layout()
 
     def run(self):
-        print("Starting Live Dashboard...")
+        logger.info("Starting Live Dashboard...")
         ani = animation.FuncAnimation(self.fig, self.animate, interval=1000)
         plt.show()
 

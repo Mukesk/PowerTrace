@@ -7,3 +7,8 @@ joblib>=1.1.0
 pyyaml>=5.4.0
 jupyter>=1.0.0
 tqdm>=4.60.0
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv
+scipy

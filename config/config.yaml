@@ -81,3 +81,10 @@ deployment:
   edge_model_path: "deployment/edge_model.joblib"
   inference_latency_limit_ms: 100
   retraining_interval_days: 30
+
+safety:
+  max_current_threshold: 20.0
+  max_current_delta: 5.0
+  max_missing_sample_gap_seconds: 10
+
+anomaly_score_threshold: 0.08
